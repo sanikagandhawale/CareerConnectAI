@@ -1,0 +1,134 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Find Jobs - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='jobs' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Find Jobs</h1>
+<p class="section-sub">Search open positions. Eligibility is checked against your profile.</p>
+
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Keyword or skill</label>
+            <select name="q" class="form-select" data-searchable data-placeholder="Search titles or skills...">
+                <option value="">Any keyword</option>
+                {% if extra_q %}<option value="{{ extra_q }}" selected>{{ extra_q }}</option>{% endif %}
+                {% if title_options %}<optgroup label="Job titles">
+                    {% for t in title_options %}<option value="{{ t }}" {% if q|lower == t|lower %}selected{% endif %}>{{ t }}</option>{% endfor %}
+                </optgroup>{% endif %}
+                {% if skill_options %}<optgroup label="Skills">
+                    {% for s in skill_options %}<option value="{{ s }}" {% if q|lower == s|lower %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </optgroup>{% endif %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Location</label>
+            <select name="location" class="form-select" data-searchable data-placeholder="Search locations...">
+                <option value="">All Locations</option>
+                {% if extra_location %}<option value="{{ extra_location }}" selected>{{ extra_location }}</option>{% endif %}
+                {% for loc in location_options %}<option value="{{ loc }}" {% if location|lower == loc|lower %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Type</label>
+            <select name="job_type" class="form-select">
+                <option value="">All</option>
+                {% for value, label in job_types %}<option value="{{ value }}" {% if job_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2 align-items-center">
+            <div class="form-check me-2"><input class="form-check-input" type="checkbox" name="eligible" value="1" id="elig" {% if eligible_only %}checked{% endif %}>
+                <label class="form-check-label" for="elig">Eligible only</label></div>
+            <button class="btn btn-primary">Search</button>
+            <a href="{% url 'jobs:search' %}" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% for job in page %}
+<div class="cc-card mb-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            <h5 class="mb-1"><a href="{% url 'jobs:detail' job.pk %}" style="text-decoration:none">{{ job.title }}</a></h5>
+            <div class="job-meta">
+                <i class="bi bi-building"></i> {{ job.company }} &nbsp;
+                <i class="bi bi-geo-alt"></i> {{ job.location }} &nbsp;
+                <i class="bi bi-briefcase"></i> {{ job.get_job_type_display }}
+                {% if job.package_lpa %}&nbsp; <i class="bi bi-cash-stack"></i> {{ job.package_lpa }} LPA{% endif %}
+                {% if job.deadline %}&nbsp; <i class="bi bi-calendar-event"></i> Apply by {{ job.deadline|date:"d M Y" }}{% endif %}
+            </div>
+        </div>
+        <div>
+            {% if job.eligible %}<span class="badge-status badge-approved">Eligible</span>
+            {% else %}<span class="badge-status badge-rejected">Not eligible</span>{% endif %}
+        </div>
+    </div>
+    <div class="mt-3">
+        {% for js in job.job_skills.all %}<span class="skill-chip">{{ js.skill.name }}</span>{% endfor %}
+    </div>
+    {% if not job.eligible %}
+    <ul class="reason-list">{% for r in job.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% endif %}
+    <div class="d-flex gap-2 mt-2">
+        <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-outline-primary btn-sm">View Details</a>
+        {% if job.applied %}
+            <span class="badge-status badge-info align-self-center">Applied</span>
+        {% elif job.eligible %}
+            <form method="post" action="{% url 'applications:apply' job.pk %}">{% csrf_token %}
+                <button class="btn btn-accent btn-sm">Apply Now</button></form>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="cc-card text-center">
+    <i class="bi bi-search cc-icon"></i>
+    <p class="section-sub mt-2 mb-0">No jobs match your search. Try different filters.</p>
+</div>
+{% endfor %}
+{% include 'partials/pagination.html' %}
+
+<script>
+/* Searchable dropdown. Without JavaScript the plain <select> still works. */
+document.querySelectorAll('select[data-searchable]').forEach(function (sel) {
+    var wrap = document.createElement('div'); wrap.className = 'ss';
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); sel.classList.add('ss-native');
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'form-select ss-btn';
+    var panel = document.createElement('div'); panel.className = 'ss-panel d-none';
+    var search = document.createElement('input'); search.type = 'text'; search.autocomplete = 'off';
+    search.className = 'form-control form-control-sm ss-search'; search.placeholder = sel.dataset.placeholder || 'Search...';
+    var list = document.createElement('ul'); list.className = 'ss-list';
+    panel.appendChild(search); panel.appendChild(list); wrap.appendChild(btn); wrap.appendChild(panel);
+
+    function label() { var o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.text : ''; }
+    function addItem(opt) {
+        var li = document.createElement('li'); li.className = 'ss-item'; li.textContent = opt.text;
+        if (opt.value === sel.value) li.classList.add('selected');
+        li.addEventListener('click', function () { sel.value = opt.value; label(); close(); });
+        list.appendChild(li);
+    }
+    function build(filter) {
+        var f = (filter || '').toLowerCase(); list.innerHTML = '';
+        Array.prototype.forEach.call(sel.children, function (node) {
+            if (node.tagName === 'OPTGROUP') {
+                var items = Array.prototype.filter.call(node.children, function (o) { return o.text.toLowerCase().indexOf(f) !== -1; });
+                if (!items.length) return;
+                var h = document.createElement('li'); h.className = 'ss-group'; h.textContent = node.label; list.appendChild(h);
+                items.forEach(addItem);
+            } else if (node.text.toLowerCase().indexOf(f) !== -1) { addItem(node); }
+        });
+        if (!list.children.length) {
+            var e = document.createElement('li'); e.className = 'ss-empty'; e.textContent = 'No matches'; list.appendChild(e);
+        }
+    }
+    function open() { build(''); search.value = ''; panel.classList.remove('d-none'); search.focus(); }
+    function close() { panel.classList.add('d-none'); }
+    btn.addEventListener('click', function () { panel.classList.contains('d-none') ? open() : close(); });
+    search.addEventListener('input', function () { build(search.value); });
+    search.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); var first = list.querySelector('.ss-item'); if (first) first.click(); }
+        if (e.key === 'Escape') close();
+    });
+    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
+    label();
+});
+</script>
+{% endblock %}

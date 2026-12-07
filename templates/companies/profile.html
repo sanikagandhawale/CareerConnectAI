@@ -1,0 +1,29 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Company Profile - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='profile' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Company Profile</h1>
+<p class="section-sub">Students will see these details on your job postings.</p>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="cc-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                </div>
+                {% include 'accounts/_form_fields.html' %}
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cc-card">
+            <div class="stat-label">Profile Completion</div>
+            <div class="stat-number">{{ company.completion_percent }}%</div>
+            <div class="progress mt-2"><div class="progress-bar" style="width: {{ company.completion_percent }}%"></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

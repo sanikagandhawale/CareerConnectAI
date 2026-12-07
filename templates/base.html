@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CareerConnect AI{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg cc-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'accounts:home' %}">
+            <i class="bi bi-mortarboard-fill"></i> CareerConnect AI
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:about' %}">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:home' %}#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'jobs:search' %}">Jobs</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:contact' %}">Contact</a></li>
+            </ul>s            
+            <div class="d-flex gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'notifications:list' %}" class="btn btn-outline-light-cc position-relative" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                        {% if unread_notifications %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notifications }}</span>{% endif %}
+                    </a>
+                    {% if avatar_initial %}<a href="{% url 'students:profile' %}" title="My profile" class="d-flex align-items-center">{% include 'partials/avatar.html' with size='sm' %}</a>{% endif %}
+                    <a href="{% url 'accounts:dashboard' %}" class="btn btn-accent">Dashboard</a>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-light-cc" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-light-cc">Login</a>
+                    <a href="{% url 'accounts:register_student' %}" class="btn btn-accent">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="cc-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <h6><i class="bi bi-mortarboard-fill" style="color:var(--accent)"></i> CareerConnect AI</h6>
+                <p>An intelligent campus placement portal with AI-based resume screening and job recommendations.</p>
+            </div>
+            <div class="col-md-3">
+                <h6>Quick Links</h6>
+                <a href="{% url 'accounts:login' %}">Login</a><br>
+                <a href="{% url 'accounts:register_student' %}">Student Registration</a><br>
+                <a href="{% url 'accounts:register_company' %}">Company Registration</a>
+            </div>
+            <div class="col-md-4">
+                <h6>Contact</h6>
+                <p class="mb-1"><i class="bi bi-envelope"></i> support@careerconnect.local</p>
+                <p><i class="bi bi-geo-alt"></i> Training &amp; Placement Cell</p>
+            </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,.15)">
+        <p class="text-center mb-0">&copy; 2026 CareerConnect AI. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Student Registration - CareerConnect AI{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+    <div class="cc-card auth-card">
+        <h3 class="mb-1">Student Registration</h3>
+        <p class="section-sub">Create your account to find matching jobs.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'accounts/_form_fields.html' %}
+            <button type="submit" class="btn btn-accent w-100">Create Student Account</button>
+        </form>
+        <hr>
+        <p class="mb-0 text-center" style="font-size:14px">Already registered? <a href="{% url 'accounts:login' %}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

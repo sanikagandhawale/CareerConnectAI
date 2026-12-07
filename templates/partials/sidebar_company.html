@@ -1,0 +1,6 @@
+<a href="{% url 'companies:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{% url 'companies:profile' %}" class="{% if active == 'profile' %}active{% endif %}"><i class="bi bi-building"></i> Company Profile</a>
+<a href="{% url 'jobs:create' %}" class="{% if active == 'post' %}active{% endif %}"><i class="bi bi-plus-circle"></i> Post Job</a>
+<a href="{% url 'jobs:manage' %}" class="{% if active == 'manage' %}active{% endif %}"><i class="bi bi-briefcase"></i> Manage Jobs</a>
+<a href="{% url 'interviews:manage' %}" class="{% if active == 'interviews' %}active{% endif %}"><i class="bi bi-calendar-event"></i> Interviews</a>
+<a href="{% url 'notifications:list' %}" class="{% if active == 'notifications' %}active{% endif %}"><i class="bi bi-bell"></i> Notifications{% if unread_notifications %}<span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>{% endif %}</a>

@@ -1,0 +1,38 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}My Skills - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='skills' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">My Skills</h1>
+<p class="section-sub">Add technical and soft skills. Skills from your resume will appear here after Phase 4.</p>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="cc-card">
+            <h5>Add a Skill</h5>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include 'accounts/_form_fields.html' %}
+                <datalist id="skill-options">
+                    {% for name in skill_options %}<option value="{{ name }}">{% endfor %}
+                </datalist>
+                <button type="submit" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Add Skill</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="cc-card">
+            <h5>Your Skills ({{ student_skills|length }})</h5>
+            {% for item in student_skills %}
+                <span class="skill-chip">
+                    {{ item.skill.name }}
+                    <form method="post" action="{% url 'students:skill_remove' item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" title="Remove {{ item.skill.name }}"><i class="bi bi-x-circle-fill"></i></button>
+                    </form>
+                </span>
+            {% empty %}
+                <p class="section-sub mb-0">No skills yet. Add your first skill using the form.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

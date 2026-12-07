@@ -1,0 +1,22 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Candidate Ranking - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='manage' %}{% endblock %}
+{% block dash_content %}
+<a href="{% url 'jobs:manage' %}" class="job-meta"><i class="bi bi-arrow-left"></i> Back to jobs</a>
+<h1 class="page-title mt-2">Candidate Ranking: {{ job.title }}</h1>
+<p class="section-sub">Match % = matched required skills / total required skills x 100. AI ranking assists you; it never decides hiring.</p>
+
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-5">
+            <select name="sort" class="form-select">
+                <option value="match" {% if sort == 'match' %}selected{% endif %}>Highest match score</option>
+                <option value="cgpa" {% if sort == 'cgpa' %}selected{% endif %}>Highest CGPA</option>
+                <option value="date" {% if sort == 'date' %}selected{% endif %}>Application date (newest)</option>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-primary">Sort</button></div>
+    </form>
+</div>
+<div class="cc-card">{% include 'applications/_ranking_table.html' with can_review=True %}</div>
+{% endblock %}

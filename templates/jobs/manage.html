@@ -1,0 +1,39 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Manage Jobs - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='manage' %}{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h1 class="page-title">Manage Jobs</h1><p class="section-sub">Edit, close or delete your job postings.</p></div>
+    <a href="{% url 'jobs:create' %}" class="btn btn-accent"><i class="bi bi-plus-circle"></i> Post Job</a>
+</div>
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Title</th><th>Location</th><th>Deadline</th><th>Applicants</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for job in jobs %}
+                <tr>
+                    <td>{{ job.title }}</td>
+                    <td>{{ job.location }}</td>
+                    <td>{{ job.deadline|date:"d M Y"|default:"-" }}</td>
+                    <td><a href="{% url 'applications:applicants' job.pk %}">{{ job.applicant_count }} view</a></td>
+                    <td>{% if job.is_open %}<span class="badge-status badge-approved">Open</span>{% else %}<span class="badge-status badge-rejected">Closed</span>{% endif %}</td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'applications:ranking' job.pk %}" class="btn btn-accent btn-sm">Ranking</a>
+                            <a href="{% url 'jobs:edit' job.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                            <form method="post" action="{% url 'jobs:toggle' job.pk %}">{% csrf_token %}
+                                <button class="btn btn-sm btn-outline-primary">{% if job.is_active %}Close{% else %}Reopen{% endif %}</button></form>
+                            <form method="post" action="{% url 'jobs:delete' job.pk %}" onsubmit="return confirm('Delete this job and all its applications?');">{% csrf_token %}
+                                <button class="btn btn-sm btn-danger-cc">Delete</button></form>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center section-sub py-4">You have not posted any jobs yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

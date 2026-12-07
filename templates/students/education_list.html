@@ -1,0 +1,54 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Education - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='education' %}{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="page-title">Education</h1>
+        <p class="section-sub mb-0">Your academic qualifications, newest first.</p>
+    </div>
+    <a href="{% url 'students:education_add' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Add Education</a>
+</div>
+
+{% if educations %}
+<div class="edu-timeline">
+    {% for e in educations %}
+    <div class="edu-item">
+        <div class="cc-card">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-1">{{ e.qualification }}{% if e.stream %} <span class="job-meta">&middot; {{ e.stream }}</span>{% endif %}</h5>
+                    <div class="job-meta">
+                        <i class="bi bi-building"></i> {{ e.institution }}
+                        {% if e.university %}&nbsp; <i class="bi bi-bank"></i> {{ e.university }}{% endif %}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge-status {% if e.status == 'completed' %}badge-approved{% else %}badge-pending{% endif %}">{{ e.get_status_display }}</span>
+                </div>
+            </div>
+            <div class="job-meta mt-2">
+                <i class="bi bi-calendar-event"></i> {{ e.start_year }} &ndash; {{ e.passing_year }}
+                {% if e.grade_display %}&nbsp; <i class="bi bi-award"></i> {{ e.grade_display }}{% endif %}
+            </div>
+            {% if e.description %}<p class="mt-2 mb-0" style="font-size:14px;white-space:pre-line">{{ e.description }}</p>{% endif %}
+            <div class="d-flex gap-2 mt-3">
+                <a href="{% url 'students:education_edit' e.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+                <form method="post" action="{% url 'students:education_delete' e.pk %}" onsubmit="return confirm('Delete this education record?');">
+                    {% csrf_token %}
+                    <button class="btn btn-danger-cc btn-sm"><i class="bi bi-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="cc-card text-center py-5">
+    <i class="bi bi-mortarboard cc-icon" style="font-size:2.5rem"></i>
+    <h5 class="mt-2">No education details yet</h5>
+    <p class="section-sub">Add your school, diploma or degree details so recruiters can see your academic background.</p>
+    <a href="{% url 'students:education_add' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Add your first qualification</a>
+</div>
+{% endif %}
+{% endblock %}

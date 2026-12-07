@@ -1,0 +1,82 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Student Dashboard - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='dashboard' %}{% endblock %}
+{% block dash_content %}
+<div class="d-flex align-items-center gap-3 mb-3">
+    {% include 'partials/avatar.html' with size='md' %}
+    <div>
+        <h1 class="page-title mb-0">Hello, {{ user.name }}</h1>
+        <p class="section-sub mb-0">Your student dashboard</p>
+    </div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_jobs }}</div><div class="stat-label">Available Jobs</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ eligible_jobs }}</div><div class="stat-label">Eligible Jobs</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ applied_count }}</div><div class="stat-label">Applied Jobs</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ shortlisted_count }}</div><div class="stat-label">Shortlisted</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ upcoming_interviews }}</div><div class="stat-label">Upcoming Interviews</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{% if best_match is not None %}{{ best_match }}%{% else %}-{% endif %}</div><div class="stat-label">Best Job Match</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <div class="stat-label">Profile Completion</div>
+            <div class="stat-number">{{ completion }}%</div>
+            <div class="progress mt-2"><div class="progress-bar" style="width: {{ completion }}%"></div></div>
+            {% if missing %}
+            <p class="mt-3 mb-1 section-sub" style="font-size:13px">Still missing: {{ missing|join:", " }}</p>
+            <a href="{% url 'students:profile' %}" class="btn btn-accent btn-sm mt-2">Complete Profile</a>
+            {% else %}
+            <p class="mt-3 mb-0" style="color:var(--success);font-weight:600"><i class="bi bi-check-circle"></i> Your profile is complete.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <div class="stat-label">Resume</div>
+            {% if student.resume %}
+                <div class="mt-2"><span class="badge-status {% if student.resume.status == 'completed' %}badge-approved{% elif student.resume.status == 'failed' %}badge-rejected{% else %}badge-pending{% endif %}">{{ student.resume.get_status_display }}</span></div>
+                <p class="mt-3 mb-2 section-sub" style="font-size:13px">{{ student.resume.original_name }}</p>
+                <a href="{% url 'resumes:analysis' %}" class="btn btn-outline-primary btn-sm">View Analysis</a>
+            {% else %}
+                <p class="section-sub mt-2">Upload your resume so AI can extract your skills.</p>
+                <a href="{% url 'resumes:upload' %}" class="btn btn-accent btn-sm">Upload Resume</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="cc-card mb-4">
+    <div class="d-flex justify-content-between align-items-center"><h5 class="mb-0">Recommended Opportunities</h5>
+        <a href="{% url 'matching:recommendations' %}" class="btn btn-outline-primary btn-sm">See all</a></div>
+    {% for r in top_recs %}
+        <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+            <div><a href="{% url 'jobs:detail' r.job.pk %}"><strong>{{ r.job.title }}</strong></a>
+                <div class="job-meta">{{ r.job.company }} &middot; {{ r.job.location }}</div></div>
+            <span class="match-percent">{{ r.percent }}%</span>
+        </div>
+    {% empty %}
+        <p class="section-sub mt-3 mb-0">No eligible jobs yet. Complete your profile and check back soon.</p>
+    {% endfor %}
+</div>
+
+<div class="cc-card mb-4">
+    <h5>My Skills</h5>
+    {% for item in skills %}<span class="skill-chip">{{ item.skill.name }}</span>
+    {% empty %}<p class="section-sub mb-0">You have not added any skills yet. <a href="{% url 'students:skills' %}">Add your first skill</a>.</p>{% endfor %}
+</div>
+
+<div class="cc-card">
+    <h5>Recent Applications</h5>
+    {% if recent_applications %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Status</th></tr></thead>
+        <tbody>{% for a in recent_applications %}
+            <tr><td><a href="{% url 'applications:detail' a.pk %}">{{ a.job.title }}</a></td><td>{{ a.job.company }}</td>
+                <td>{{ a.applied_at|date:"d M Y" }}</td>
+                <td><span class="badge-status {{ a.badge_class }}">{{ a.get_status_display }}</span></td></tr>
+        {% endfor %}</tbody></table></div>
+    {% else %}<p class="section-sub mb-0">No applications yet. <a href="{% url 'jobs:search' %}">Browse jobs</a>.</p>{% endif %}
+</div>
+{% endblock %}

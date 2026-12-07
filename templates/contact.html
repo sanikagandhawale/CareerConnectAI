@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Contact - CareerConnect AI{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+    <div class="cc-card auth-card" style="max-width:640px">
+        <h3 class="mb-1">Contact Us</h3>
+        <p class="section-sub">Questions about the placement portal? Send us a message.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'accounts/_form_fields.html' %}
+            <button type="submit" class="btn btn-accent w-100">Send Message</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

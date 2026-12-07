@@ -1,0 +1,10 @@
+<a href="{% url 'adminportal:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{% url 'adminportal:students' %}" class="{% if active == 'students' %}active{% endif %}"><i class="bi bi-mortarboard"></i> Manage Students</a>
+<a href="{% url 'adminportal:companies' %}" class="{% if active == 'companies' %}active{% endif %}"><i class="bi bi-buildings"></i> Manage Companies</a>
+<a href="{% url 'adminportal:jobs' %}" class="{% if active == 'jobs' %}active{% endif %}"><i class="bi bi-briefcase"></i> Manage Jobs</a>
+<a href="{% url 'adminportal:applications' %}" class="{% if active == 'applications' %}active{% endif %}"><i class="bi bi-journal-check"></i> Applications</a>
+<a href="{% url 'adminportal:interviews' %}" class="{% if active == 'interviews' %}active{% endif %}"><i class="bi bi-calendar-event"></i> Interviews</a>
+<a href="{% url 'adminportal:reports' %}" class="{% if active == 'reports' %}active{% endif %}"><i class="bi bi-bar-chart"></i> Reports</a>
+<a href="{% url 'adminportal:announcements' %}" class="{% if active == 'announcements' %}active{% endif %}"><i class="bi bi-megaphone"></i> Announcements</a>
+<a href="{% url 'adminportal:settings' %}" class="{% if active == 'settings' %}active{% endif %}"><i class="bi bi-sliders"></i> System Settings</a>
+<a href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Django Admin</a>

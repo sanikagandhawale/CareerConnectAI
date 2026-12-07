@@ -1,0 +1,66 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}{{ job.title }} - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='jobs' %}{% endblock %}
+{% block dash_content %}
+<a href="{% url 'jobs:search' %}" class="job-meta"><i class="bi bi-arrow-left"></i> Back to jobs</a>
+<h1 class="page-title mt-2">{{ job.title }}</h1>
+<p class="job-meta">
+    <i class="bi bi-building"></i> {{ job.company }} &nbsp;
+    <i class="bi bi-geo-alt"></i> {{ job.location }} &nbsp;
+    <i class="bi bi-briefcase"></i> {{ job.get_job_type_display }}
+    {% if job.package_lpa %}&nbsp; <i class="bi bi-cash-stack"></i> {{ job.package_lpa }} LPA{% endif %}
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="cc-card mb-4">
+            <h5>Job Description</h5>
+            <p style="white-space:pre-line">{{ job.description }}</p>
+            <h5 class="mt-4">Required Skills <span class="job-meta">(your match: {{ match.percent }}%)</span></h5>
+            {% for name in match.matched %}<span class="skill-chip match"><i class="bi bi-check2"></i> {{ name }}</span>{% endfor %}
+            {% for name in match.missing %}<span class="skill-chip miss">{{ name }}</span>{% endfor %}
+            <p class="job-meta mt-2 mb-0">Green = you have it. Red = missing.</p>
+        </div>
+        <div class="cc-card">
+            <h5>About {{ job.company }}</h5>
+            <p class="mb-1">{{ job.company.description|default:"No description provided." }}</p>
+            {% if job.company.industry %}<p class="job-meta mb-0">Industry: {{ job.company.industry }}</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cc-card mb-4">
+            <h5>Eligibility Criteria</h5>
+            <ul class="mb-3" style="font-size:14px">
+                <li>Minimum CGPA: <strong>{{ job.min_cgpa }}</strong></li>
+                <li>Departments: <strong>{{ job.eligible_departments|default:"All" }}</strong></li>
+                <li>Qualifications: <strong>{{ job.eligible_qualifications|default:"All" }}</strong></li>
+                <li>Openings: <strong>{{ job.openings }}</strong></li>
+                {% if job.deadline %}<li>Deadline: <strong>{{ job.deadline|date:"d M Y" }}</strong></li>{% endif %}
+            </ul>
+            <h6>Your eligibility</h6>
+            {% if eligible %}
+                <span class="badge-status badge-approved">You are eligible</span>
+            {% else %}
+                <span class="badge-status badge-rejected">Not eligible</span>
+                <ul class="reason-list">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <div class="cc-card">
+            {% if application %}
+                <h6>Application Status</h6>
+                <span class="badge-status {{ application.badge_class }}">{{ application.get_status_display }}</span>
+                <a href="{% url 'applications:detail' application.pk %}" class="btn btn-outline-primary btn-sm d-block mt-3">View Application</a>
+            {% elif eligible %}
+                <form method="post" action="{% url 'applications:apply' job.pk %}">
+                    {% csrf_token %}
+                    <label class="form-label">Cover note (optional)</label>
+                    <textarea name="cover_note" rows="3" maxlength="1000" class="form-control mb-3"></textarea>
+                    <button class="btn btn-accent w-100">Apply Now</button>
+                </form>
+            {% else %}
+                <p class="section-sub mb-0">Fix the eligibility issues above to apply. <a href="{% url 'students:profile' %}">Update profile</a></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

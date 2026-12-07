@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}CareerConnect AI - Connect Your Skills with Your Dream Career{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1>Connect Your Skills with <span>Your Dream Career</span></h1>
+                <p class="my-4">An intelligent campus placement platform that uses AI-powered resume screening and personalized job recommendations to connect students with the right opportunities.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'jobs:search' %}" class="btn btn-accent btn-lg">Explore Jobs</a>
+                    <a href="{% url 'accounts:register_student' %}" class="btn btn-outline-light-cc btn-lg">Get Started</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <h5 style="color:var(--white)"><i class="bi bi-stars" style="color:var(--accent)"></i> Resume Screening</h5>
+                    <p class="mb-2" style="font-size:14px">Skills detected from your resume:</p>
+                    <div class="mb-4">
+                        <span class="chip">Python</span><span class="chip">Django</span><span class="chip">MySQL</span>
+                        <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span>
+                    </div>
+                    <p class="mb-2" style="font-size:14px">Example job match</p>
+                    <div class="match-bar"><div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container text-center">
+        <h2>About CareerConnect AI</h2>
+        <p class="section-sub mx-auto" style="max-width:700px">One centralized platform that brings students, companies and placement administrators together, and removes manual work from campus recruitment.</p>
+    </div>
+</section>
+
+<section class="section pt-0" id="features">
+    <div class="container">
+        <h2 class="text-center mb-5">Powerful Features</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3"><div class="cc-card h-100">
+                <i class="bi bi-file-earmark-text cc-icon"></i><h5 class="mt-2">AI Resume Screening</h5>
+                <p class="section-sub mb-0">Extract technical skills from PDF resumes automatically.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="cc-card h-100">
+                <i class="bi bi-bullseye cc-icon"></i><h5 class="mt-2">Smart Job Recommendations</h5>
+                <p class="section-sub mb-0">Get jobs ranked by how well your skills match.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="cc-card h-100">
+                <i class="bi bi-people cc-icon"></i><h5 class="mt-2">Candidate Ranking</h5>
+                <p class="section-sub mb-0">Companies see applicants ordered by suitability.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="cc-card h-100">
+                <i class="bi bi-graph-up-arrow cc-icon"></i><h5 class="mt-2">Skill-Gap Analysis</h5>
+                <p class="section-sub mb-0">Know which skills to learn for your target job.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background:var(--white)">
+    <div class="container">
+        <h2 class="text-center mb-5">How It Works</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-3"><div class="step-number mx-auto">1</div><h5>Register</h5><p class="section-sub">Create a student or company account.</p></div>
+            <div class="col-md-3"><div class="step-number mx-auto">2</div><h5>Upload Resume</h5><p class="section-sub">AI extracts your skills.</p></div>
+            <div class="col-md-3"><div class="step-number mx-auto">3</div><h5>Get Matched</h5><p class="section-sub">See jobs ranked by match score.</p></div>
+            <div class="col-md-3"><div class="step-number mx-auto">4</div><h5>Apply &amp; Track</h5><p class="section-sub">Track status and interviews.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background:var(--background)">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3"><div class="cc-card"><div class="stat-number">{{ stats.students }}</div><div class="stat-label">Registered Students</div></div></div>
+            <div class="col-6 col-md-3"><div class="cc-card"><div class="stat-number">{{ stats.companies }}</div><div class="stat-label">Partner Companies</div></div></div>
+            <div class="col-6 col-md-3"><div class="cc-card"><div class="stat-number">{{ stats.jobs }}</div><div class="stat-label">Open Jobs</div></div></div>
+            <div class="col-6 col-md-3"><div class="cc-card"><div class="stat-number">{{ stats.placed }}</div><div class="stat-label">Students Placed</div></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="cta text-center">
+    <div class="container">
+        <h2>Ready to start your placement journey?</h2>
+        <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+            <a href="{% url 'accounts:register_student' %}" class="btn btn-accent btn-lg">I'm a Student</a>
+            <a href="{% url 'accounts:register_company' %}" class="btn btn-outline-light-cc btn-lg">I'm a Company</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

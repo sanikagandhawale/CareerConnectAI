@@ -1,0 +1,47 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Job Recommendations - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='recommendations' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Recommended Jobs</h1>
+<p class="section-sub">Only jobs you are eligible for, ranked by skill match. Match % = matched required skills / total required skills x 100.</p>
+
+{% if not has_skills %}
+<div class="alert alert-warning">You have no skills yet, so every match is 0%. <a href="{% url 'resumes:upload' %}">Upload your resume</a> or <a href="{% url 'students:skills' %}">add skills</a>.</div>
+{% endif %}
+{% if hidden %}
+<div class="alert alert-info">{{ hidden }} open job{{ hidden|pluralize }} hidden because you do not meet the eligibility requirements. <a href="{% url 'jobs:search' %}">See why</a>.</div>
+{% endif %}
+
+{% for r in page %}
+<div class="cc-card mb-3">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h5 class="mb-1"><a href="{% url 'jobs:detail' r.job.pk %}" style="text-decoration:none">{{ r.job.title }}</a></h5>
+            <div class="job-meta">
+                <i class="bi bi-building"></i> {{ r.job.company }} &nbsp;
+                <i class="bi bi-geo-alt"></i> {{ r.job.location }}
+                {% if r.job.package_lpa %}&nbsp; <i class="bi bi-cash-stack"></i> {{ r.job.package_lpa }} LPA{% endif %}
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="match-percent">{{ r.percent }}%</div>
+            <span class="badge-status badge-approved">Eligible</span>
+        </div>
+    </div>
+    <div class="progress my-3"><div class="progress-bar" style="width: {{ r.percent|stringformat:'.0f' }}%"></div></div>
+    <p class="job-meta mb-1">Matching skills</p>
+    {% for n in r.matched %}<span class="skill-chip match"><i class="bi bi-check2"></i> {{ n }}</span>{% empty %}<span class="section-sub">None yet</span>{% endfor %}
+    <p class="job-meta mt-2 mb-1">Missing skills</p>
+    {% for n in r.missing %}<span class="skill-chip miss">{{ n }}</span>{% empty %}<span class="section-sub">None. You have every required skill.</span>{% endfor %}
+    <div class="d-flex gap-2 mt-3">
+        <a href="{% url 'jobs:detail' r.job.pk %}" class="btn btn-outline-primary btn-sm">View Details</a>
+        {% if r.applied %}<span class="badge-status badge-info align-self-center">Applied</span>
+        {% else %}<form method="post" action="{% url 'applications:apply' r.job.pk %}">{% csrf_token %}<button class="btn btn-accent btn-sm">Apply Now</button></form>{% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="cc-card text-center"><i class="bi bi-stars cc-icon"></i>
+    <p class="section-sub mt-2 mb-0">No eligible jobs right now. Complete your profile (CGPA, department, degree) and check back later.</p></div>
+{% endfor %}
+{% include 'partials/pagination.html' %}
+{% endblock %}

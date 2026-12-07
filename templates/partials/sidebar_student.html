@@ -1,0 +1,13 @@
+{% include 'partials/sidebar_profile.html' %}
+<a href="{% url 'students:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{% url 'students:profile' %}" class="{% if active == 'profile' %}active{% endif %}"><i class="bi bi-person-circle"></i> My Profile</a>
+<a href="{% url 'students:education' %}" class="{% if active == 'education' %}active{% endif %}"><i class="bi bi-mortarboard"></i> Education</a>
+<a href="{% url 'students:skills' %}" class="{% if active == 'skills' %}active{% endif %}"><i class="bi bi-tools"></i> My Skills</a>
+<a href="{% url 'resumes:upload' %}" class="{% if active == 'resume' %}active{% endif %}"><i class="bi bi-file-earmark-pdf"></i> My Resume</a>
+<a href="{% url 'jobs:search' %}" class="{% if active == 'jobs' %}active{% endif %}"><i class="bi bi-search"></i> Find Jobs</a>
+<a href="{% url 'matching:recommendations' %}" class="{% if active == 'recommendations' %}active{% endif %}"><i class="bi bi-stars"></i> Recommended Jobs</a>
+<a href="{% url 'matching:skill_gap' %}" class="{% if active == 'skillgap' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i> Skill Gap</a>
+<a href="{% url 'applications:my_list' %}" class="{% if active == 'applications' %}active{% endif %}"><i class="bi bi-send-check"></i> My Applications</a>
+<a href="{% url 'notifications:list' %}" class="{% if active == 'notifications' %}active{% endif %}"><i class="bi bi-bell"></i> Notifications{% if unread_notifications %}<span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>{% endif %}</a>
+<a href="{% url 'interviews:my_schedule' %}" class="{% if active == 'interviews' %}active{% endif %}"><i class="bi bi-calendar-event"></i> Interviews</a>
+<a href="{% url 'students:settings' %}" class="{% if active == 'settings' %}active{% endif %}"><i class="bi bi-gear"></i> Settings</a>

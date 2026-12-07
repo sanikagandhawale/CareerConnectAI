@@ -1,0 +1,52 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Applicants - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='manage' %}{% endblock %}
+{% block dash_content %}
+<a href="{% url 'jobs:manage' %}" class="job-meta"><i class="bi bi-arrow-left"></i> Back to jobs</a>
+<h1 class="page-title mt-2">Applicants: {{ job.title }}</h1>
+<p class="section-sub">AI-based ranking by match score is added in Phase 5.</p>
+
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="sort" class="form-select">
+                <option value="date" {% if sort == 'date' %}selected{% endif %}>Newest first</option>
+                <option value="cgpa" {% if sort == 'cgpa' %}selected{% endif %}>Highest CGPA</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary">Apply</button>
+            <a href="{% url 'applications:applicants' job.pk %}" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Candidate</th><th>Department</th><th>CGPA</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for a in page %}
+                <tr>
+                    <td>{{ a.student.user.name }}</td>
+                    <td>{{ a.student.department|default:"-" }}</td>
+                    <td>{{ a.student.cgpa|default:"-" }}</td>
+                    <td>{{ a.applied_at|date:"d M Y" }}</td>
+                    <td><span class="badge-status {{ a.badge_class }}">{{ a.get_status_display }}</span></td>
+                    <td><a href="{% url 'applications:candidate' a.pk %}" class="btn btn-outline-primary btn-sm">Review</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center section-sub py-4">No applicants found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

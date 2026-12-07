@@ -1,0 +1,22 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Announcements - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='announcements' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Notifications &amp; Announcements</h1>
+<p class="section-sub">Send an in-app notification (and optionally an email) to a group of users.</p>
+<div class="row g-4">
+    <div class="col-lg-5"><div class="cc-card">
+        <h5>New Announcement</h5>
+        <form method="post" novalidate>{% csrf_token %}{% include 'accounts/_form_fields.html' %}
+            <button class="btn btn-primary"><i class="bi bi-megaphone"></i> Send</button></form>
+    </div></div>
+    <div class="col-lg-7"><div class="cc-card">
+        <h5>Recent notifications (all users)</h5>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>User</th><th>Title</th><th>Sent</th></tr></thead>
+            {% for n in recent %}<tr><td>{{ n.user.name }}</td><td>{{ n.title }}</td><td>{{ n.created_at|date:"d M, H:i" }}</td></tr>
+            {% empty %}<tr><td colspan="3" class="section-sub text-center py-3">Nothing sent yet.</td></tr>{% endfor %}
+        </table></div>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Company Registration - CareerConnect AI{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+    <div class="cc-card auth-card">
+        <h3 class="mb-1">Company Registration</h3>
+        <p class="section-sub">Your account will be activated after approval by the placement admin.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'accounts/_form_fields.html' %}
+            <button type="submit" class="btn btn-accent w-100">Submit Registration</button>
+        </form>
+        <hr>
+        <p class="mb-0 text-center" style="font-size:14px">Already registered? <a href="{% url 'accounts:login' %}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

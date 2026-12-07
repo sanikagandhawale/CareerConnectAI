@@ -1,0 +1,27 @@
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr><th>Rank</th><th>Candidate</th><th>Dept</th><th>CGPA</th><th>Skills</th>
+                <th>Matching</th><th>Missing</th><th>Match</th><th>Eligibility</th><th>Status</th>{% if can_review %}<th></th>{% endif %}</tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+            <tr>
+                <td><span class="rank-badge">{{ r.rank }}</span></td>
+                <td>{{ r.student.user.name }}</td>
+                <td>{{ r.student.department|default:"-" }}</td>
+                <td>{{ r.student.cgpa|default:"-" }}</td>
+                <td style="font-size:13px;max-width:180px">{{ r.skills|slice:":6"|join:", "|default:"-" }}{% if r.skills|length > 6 %} +{{ r.skills|length|add:"-6" }}{% endif %}</td>
+                <td>{% for n in r.matched %}<span class="skill-chip match">{{ n }}</span>{% empty %}-{% endfor %}</td>
+                <td>{% for n in r.missing %}<span class="skill-chip miss">{{ n }}</span>{% empty %}-{% endfor %}</td>
+                <td><strong>{{ r.percent }}%</strong></td>
+                <td>{% if r.eligible %}<span class="badge-status badge-approved">Eligible</span>{% else %}<span class="badge-status badge-rejected" title="{{ r.reasons|join:' ' }}">Not eligible</span>{% endif %}</td>
+                <td><span class="badge-status {{ r.application.badge_class }}">{{ r.application.get_status_display }}</span></td>
+                {% if can_review %}<td><a href="{% url 'applications:candidate' r.application.pk %}" class="btn btn-outline-primary btn-sm">Review</a></td>{% endif %}
+            </tr>
+        {% empty %}
+            <tr><td colspan="11" class="text-center section-sub py-4">No applicants yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

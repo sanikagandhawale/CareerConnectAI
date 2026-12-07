@@ -1,0 +1,45 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Notifications - CareerConnect AI{% endblock %}
+{% block sidebar %}
+{% if user.role == 'student' %}{% include 'partials/sidebar_student.html' with active='notifications' %}
+{% elif user.role == 'company' %}{% include 'partials/sidebar_company.html' with active='notifications' %}
+{% else %}{% include 'partials/sidebar_admin.html' %}{% endif %}
+{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h1 class="page-title">Notifications</h1><p class="section-sub mb-0">Updates about your account and applications.</p></div>
+    <div class="d-flex gap-2">
+        {% if only_unread %}<a href="{% url 'notifications:list' %}" class="btn btn-outline-primary btn-sm">Show all</a>
+        {% else %}<a href="?filter=unread" class="btn btn-outline-primary btn-sm">Unread only</a>{% endif %}
+        <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Mark all as read</button></form>
+    </div>
+</div>
+
+<div class="mt-4">
+{% for n in page %}
+<div class="cc-card mb-3" style="{% if not n.is_read %}border-left:4px solid var(--accent){% endif %}">
+    <div class="d-flex justify-content-between gap-3">
+        <div>
+            <h6 class="mb-1">
+                {% if n.kind == 'success' %}<i class="bi bi-check-circle" style="color:var(--success)"></i>
+                {% elif n.kind == 'warning' %}<i class="bi bi-exclamation-triangle" style="color:var(--danger)"></i>
+                {% else %}<i class="bi bi-info-circle cc-icon" style="font-size:1rem"></i>{% endif %}
+                {{ n.title }} {% if not n.is_read %}<span class="badge-status badge-pending">New</span>{% endif %}
+            </h6>
+            <p class="mb-1">{{ n.message }}</p>
+            <span class="job-meta">{{ n.created_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <div class="d-flex gap-2 align-items-start">
+            <a href="{% url 'notifications:open' n.pk %}" class="btn btn-outline-primary btn-sm">{% if n.link %}Open{% else %}Mark read{% endif %}</a>
+            <form method="post" action="{% url 'notifications:delete' n.pk %}">{% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn-sm btn-danger-cc" title="Delete"><i class="bi bi-trash"></i></button></form>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="cc-card text-center"><i class="bi bi-bell cc-icon"></i><p class="section-sub mt-2 mb-0">You have no notifications.</p></div>
+{% endfor %}
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Manage Jobs - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='jobs' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Manage Jobs</h1>
+<p class="section-sub">Monitor all job postings.</p>
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search title, company or location"></div>
+        <div class="col-md-3"><select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+            <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option></select></div>
+        <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary">Filter</button>
+            <a href="{% url 'adminportal:jobs' %}" class="btn btn-outline-primary">Reset</a></div>
+    </form>
+</div>
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Posted</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for job in page %}
+                <tr>
+                    <td>{{ job.title }}</td><td>{{ job.company }}</td><td>{{ job.location }}</td>
+                    <td>{{ job.created_at|date:"d M Y" }}</td>
+                    <td>{% if job.is_open %}<span class="badge-status badge-approved">Open</span>{% else %}<span class="badge-status badge-rejected">Closed</span>{% endif %}</td>
+                    <td><div class="d-flex gap-2">
+                        <a href="{% url 'adminportal:job_ranking' job.pk %}" class="btn btn-sm btn-accent">Ranking</a>
+                        <form method="post" action="{% url 'adminportal:toggle_job' job.pk %}">{% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-sm btn-outline-primary">{% if job.is_active %}Close{% else %}Reopen{% endif %}</button></form>
+                        <form method="post" action="{% url 'adminportal:delete_job' job.pk %}" onsubmit="return confirm('Delete this job and its applications?');">{% csrf_token %}
+                            <button class="btn btn-sm btn-danger-cc">Delete</button></form>
+                    </div></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center section-sub py-4">No jobs found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}System Settings - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='settings' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">System Settings</h1>
+<p class="section-sub">Control registrations and application limits.</p>
+<div class="row"><div class="col-lg-6"><div class="cc-card">
+    <form method="post" novalidate>{% csrf_token %}{% include 'accounts/_form_fields.html' %}
+        <button class="btn btn-primary">Save Settings</button></form>
+</div></div></div>
+{% endblock %}

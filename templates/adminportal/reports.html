@@ -1,0 +1,28 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Placement Reports - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='reports' %}{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h1 class="page-title">Placement Reports</h1><p class="section-sub mb-0">Live statistics from the database.</p></div>
+    <a href="{% url 'adminportal:export_applications' %}" class="btn btn-accent"><i class="bi bi-download"></i> Export Applications (CSV)</a>
+</div>
+
+<div class="row g-4 my-1">
+    <div class="col-md-4"><div class="cc-card"><div class="stat-number">{{ total_students }}</div><div class="stat-label">Total Students</div></div></div>
+    <div class="col-md-4"><div class="cc-card"><div class="stat-number">{{ placed_students }}</div><div class="stat-label">Students Selected</div></div></div>
+    <div class="col-md-4"><div class="cc-card"><div class="stat-number">{{ placement_percent }}%</div><div class="stat-label">Placement Percentage</div></div></div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-4"><div class="cc-card h-100"><h5>Applications by Status</h5>
+        <table class="table mb-0">{% for label, count in by_status %}<tr><td>{{ label }}</td><td class="text-end"><strong>{{ count }}</strong></td></tr>{% endfor %}</table></div></div>
+    <div class="col-lg-8"><div class="cc-card h-100"><h5>Top Companies by Applications</h5>
+        <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Company</th><th>Applications</th><th>Selected</th></tr></thead>
+        {% for c in by_company %}<tr><td>{{ c.job__company__user__name }}</td><td>{{ c.total }}</td><td>{{ c.selected }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="section-sub text-center py-3">No applications yet.</td></tr>{% endfor %}</table></div></div></div>
+    <div class="col-12"><div class="cc-card"><h5>Selected Students by Department</h5>
+        <table class="table mb-0"><thead><tr><th>Department</th><th>Selected students</th></tr></thead>
+        {% for d in by_department %}<tr><td>{{ d.student__department|default:"Not set" }}</td><td>{{ d.total }}</td></tr>
+        {% empty %}<tr><td colspan="2" class="section-sub text-center py-3">No selections yet.</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

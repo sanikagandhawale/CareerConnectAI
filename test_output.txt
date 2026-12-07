@@ -1,0 +1,13 @@
+﻿python : Creating test database for alias 'default'...
+At line:1 char:1
++ python manage.py test 2>&1 | Out-File -Encoding utf8 test_output.txt
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Creating test d...as 'defa 
+   ult'...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Got an error creating the test database: (1007, "Can't create database 
+'test_careerconnect_db'; database exists")
+
+Found 89 test(s).

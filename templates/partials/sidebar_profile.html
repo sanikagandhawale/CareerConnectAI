@@ -1,0 +1,14 @@
+
+<div class="sidebar-profile">
+    {% include 'partials/avatar.html' with size='md' %}
+
+    <div style="min-width: 0;">
+        <div class="name">
+            {{ user.name|default:user.username }}
+        </div>
+
+        <div class="email">
+            {{ user.email }}
+        </div>
+    </div>
+</div>

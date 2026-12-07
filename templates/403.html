@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Access denied - CareerConnect AI{% endblock %}
+{% block content %}
+<div class="container auth-wrap"><div class="cc-card auth-card text-center">
+    <i class="bi bi-shield-lock cc-icon" style="font-size:3rem"></i>
+    <h2 class="mt-2">Access denied</h2>
+    <p class="section-sub">You do not have permission to view this page.</p>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">Go to my dashboard</a>
+</div></div>
+{% endblock %}

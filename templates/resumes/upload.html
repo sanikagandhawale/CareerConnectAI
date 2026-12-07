@@ -1,0 +1,53 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Resume - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='resume' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">My Resume</h1>
+<p class="section-sub">Upload a text-based PDF. AI screening extracts your skills automatically.</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cc-card">
+            <h5>{% if resume %}Re-upload Resume{% else %}Upload Resume{% endif %}</h5>
+            <form method="post" enctype="multipart/form-data" id="resume-form" novalidate>
+                {% csrf_token %}
+                {% include 'accounts/_form_fields.html' %}
+                <button type="submit" class="btn btn-accent" id="resume-btn">
+                    <span class="spinner-border spinner-border-sm d-none" id="resume-spin"></span>
+                    <span id="resume-label"><i class="bi bi-upload"></i> {% if resume %}Replace &amp; Re-analyse{% else %}Upload &amp; Analyse{% endif %}</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cc-card">
+            <h5>Current Resume</h5>
+            {% if resume %}
+                <p class="mb-1"><i class="bi bi-file-earmark-pdf cc-icon" style="font-size:1.2rem"></i> {{ resume.original_name }}</p>
+                <p class="job-meta">Uploaded {{ resume.uploaded_at|date:"d M Y, H:i" }}</p>
+                <p>Status:
+                    <span class="badge-status {% if resume.status == 'completed' %}badge-approved{% elif resume.status == 'failed' %}badge-rejected{% else %}badge-pending{% endif %}">{{ resume.get_status_display }}</span>
+                </p>
+                {% if resume.status == 'failed' %}<div class="alert alert-danger">{{ resume.error_message }}</div>{% endif %}
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if resume.status == 'completed' %}<a href="{% url 'resumes:analysis' %}" class="btn btn-primary btn-sm">View Analysis</a>{% endif %}
+                    <a href="{% url 'resumes:download' resume.pk %}" target="_blank" class="btn btn-outline-primary btn-sm">View PDF</a>
+                    <form method="post" action="{% url 'resumes:delete' %}" onsubmit="return confirm('Delete your resume and the skills extracted from it?');">
+                        {% csrf_token %}<button class="btn btn-danger-cc btn-sm">Delete</button></form>
+                </div>
+            {% else %}
+                <p class="section-sub mb-0">No resume uploaded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('resume-form').addEventListener('submit', function () {
+    var btn = document.getElementById('resume-btn');
+    document.getElementById('resume-spin').classList.remove('d-none');
+    document.getElementById('resume-label').textContent = ' Analysing resume...';
+    setTimeout(function () { btn.disabled = true; }, 0);
+});
+</script>
+{% endblock %}

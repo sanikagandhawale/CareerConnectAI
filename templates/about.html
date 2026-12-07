@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}About - CareerConnect AI{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1 class="text-center mb-3">About CareerConnect AI</h1>
+        <p class="section-sub text-center mx-auto mb-5" style="max-width:720px">CareerConnect AI is an intelligent campus placement portal that connects students, companies and placement officers on one platform and removes manual work from campus recruitment.</p>
+        <div class="row g-4">
+            <div class="col-md-4"><div class="cc-card h-100"><i class="bi bi-mortarboard cc-icon"></i><h5 class="mt-2">For Students</h5>
+                <p class="section-sub mb-0">Build a profile, upload a resume, get AI-extracted skills, see jobs ranked by match, analyse skill gaps and track every application and interview.</p></div></div>
+            <div class="col-md-4"><div class="cc-card h-100"><i class="bi bi-building cc-icon"></i><h5 class="mt-2">For Companies</h5>
+                <p class="section-sub mb-0">Post jobs with eligibility rules, receive ranked applicants, review resumes, shortlist candidates and schedule interviews.</p></div></div>
+            <div class="col-md-4"><div class="cc-card h-100"><i class="bi bi-shield-check cc-icon"></i><h5 class="mt-2">For Placement Officers</h5>
+                <p class="section-sub mb-0">Approve companies, monitor activity, manage interviews, send announcements and generate placement reports.</p></div></div>
+        </div>
+        <div class="cc-card mt-4">
+            <h5>How the AI works</h5>
+            <p class="mb-2">Resumes are read with pdfplumber, cleaned, and processed with spaCy to find skills from a predefined skill database. Jobs are matched with a transparent formula: <strong>matched required skills / total required skills x 100</strong>. Academic eligibility is a separate mandatory filter. AI ranking supports recruiters; it never makes final hiring decisions.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Interviews - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='interviews' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Interview Schedules</h1>
+<p class="section-sub">Monitor interviews across all companies.</p>
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search student, job or company"></div>
+        <div class="col-md-3"><select name="status" class="form-select"><option value="">All statuses</option>
+            {% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary">Filter</button>
+            <a href="{% url 'adminportal:interviews' %}" class="btn btn-outline-primary">Reset</a></div>
+    </form>
+</div>
+<div class="cc-card">
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Student</th><th>Job</th><th>Company</th><th>When</th><th>Mode</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for i in page %}
+            <tr><td>{{ i.application.student.user.name }}</td><td>{{ i.application.job.title }}</td>
+                <td>{{ i.application.job.company }}</td>
+                <td>{{ i.date|date:"d M Y" }}, {{ i.time|time:"H:i" }}</td><td>{{ i.get_mode_display }}</td>
+                <td><span class="badge-status {% if i.status == 'scheduled' %}badge-info{% elif i.status == 'completed' %}badge-approved{% else %}badge-rejected{% endif %}">{{ i.get_status_display }}</span></td>
+                <td>{% if i.status == 'scheduled' %}<form method="post" action="{% url 'adminportal:cancel_interview' i.pk %}" onsubmit="return confirm('Cancel this interview?');">{% csrf_token %}<button class="btn btn-danger-cc btn-sm">Cancel</button></form>{% endif %}</td></tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center section-sub py-4">No interviews found.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

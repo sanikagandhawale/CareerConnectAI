@@ -1,0 +1,17 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}{{ heading }} - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">{{ heading }}</h1>
+<p class="section-sub">Students are checked against the eligibility rules you set here.</p>
+<div class="row"><div class="col-lg-9">
+    <div class="cc-card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'accounts/_form_fields.html' %}
+            <button type="submit" class="btn btn-primary">Save Job</button>
+            <a href="{% url 'jobs:manage' %}" class="btn btn-outline-primary">Cancel</a>
+        </form>
+    </div>
+</div></div>
+{% endblock %}

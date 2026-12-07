@@ -1,0 +1,44 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}My Applications - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='applications' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">My Applications</h1>
+<p class="section-sub">Track every application and its current status.</p>
+
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary">Filter</button>
+            <a href="{% url 'applications:my_list' %}" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for a in page %}
+                <tr>
+                    <td>{{ a.job.title }}</td>
+                    <td>{{ a.job.company }}</td>
+                    <td>{{ a.applied_at|date:"d M Y" }}</td>
+                    <td><span class="badge-status {{ a.badge_class }}">{{ a.get_status_display }}</span></td>
+                    <td><a href="{% url 'applications:detail' a.pk %}" class="btn btn-outline-primary btn-sm">Details</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center section-sub py-4">No applications found. <a href="{% url 'jobs:search' %}">Find jobs</a></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

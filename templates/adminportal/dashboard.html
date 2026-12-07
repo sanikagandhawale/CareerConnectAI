@@ -1,0 +1,47 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Admin Dashboard - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='dashboard' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Admin / TPO Dashboard</h1>
+<p class="section-sub">Live counts from the database</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_students }}</div><div class="stat-label">Total Students</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ approved_companies }}</div><div class="stat-label">Registered Companies</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_jobs }}</div><div class="stat-label">Total Job Postings</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_applications }}</div><div class="stat-label">Total Applications</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ shortlisted }}</div><div class="stat-label">Shortlisted Students</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ selected }}</div><div class="stat-label">Selected Students</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ pending_companies }}</div><div class="stat-label">Pending Company Approvals</div></div></div>
+</div>
+
+<div class="cc-card">
+    <h5>Companies Awaiting Approval</h5>
+    {% if recent_pending %}
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Company</th><th>Email</th><th>Registered</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for c in recent_pending %}
+                <tr>
+                    <td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.created_at|date:"d M Y" }}</td>
+                    <td class="d-flex gap-2">
+                        <form method="post" action="{% url 'adminportal:approve_company' c.pk %}">
+                            {% csrf_token %}<input type="hidden" name="next" value="{% url 'adminportal:dashboard' %}">
+                            <button class="btn btn-success-cc btn-sm">Approve</button>
+                        </form>
+                        <form method="post" action="{% url 'adminportal:reject_company' c.pk %}">
+                            {% csrf_token %}<input type="hidden" name="next" value="{% url 'adminportal:dashboard' %}">
+                            <button class="btn btn-danger-cc btn-sm">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="section-sub mb-0">No companies are waiting for approval.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Candidate - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='manage' %}{% endblock %}
+{% block dash_content %}
+<a href="{% url 'applications:applicants' application.job.pk %}" class="job-meta"><i class="bi bi-arrow-left"></i> Back to applicants</a>
+
+<h1 class="page-title mt-2">{{ student.user.name }}</h1>
+{% if student.profile_picture %}<img src="{% url 'students:profile_picture' student.pk %}" alt="" class="avatar avatar-md mb-2">{% endif %}
+<p class="job-meta">Applied for <strong>{{ application.job.title }}</strong> on {{ application.applied_at|date:"d M Y" }}</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card mb-4">
+            <h5>Candidate Profile</h5>
+            <table class="table mb-0">
+                <tr><th style="width:35%">Email</th><td>{{ student.user.email }}</td></tr>
+                <tr><th>Phone</th><td>{{ student.user.phone|default:"-" }}</td></tr>
+                <tr><th>College</th><td>{{ student.college|default:"-" }}</td></tr>
+                <tr><th>Department</th><td>{{ student.department|default:"-" }}</td></tr>
+                <tr><th>Degree</th><td>{{ student.degree|default:"-" }}</td></tr>
+                <tr><th>Graduation year</th><td>{{ student.graduation_year|default:"-" }}</td></tr>
+                <tr><th>CGPA</th><td>{{ student.cgpa|default:"-" }}</td></tr>
+            </table>
+        </div>
+        <div class="cc-card mb-4">
+            <h5>Skills &amp; Job Match</h5>
+            <div class="d-flex justify-content-between align-items-center">
+                <span>Match for <strong>{{ application.job.title }}</strong></span>
+                <span class="match-percent">{{ match.percent }}%</span>
+            </div>
+            <div class="progress my-2"><div class="progress-bar" style="width: {{ match.percent|stringformat:'.0f' }}%"></div></div>
+            <p class="job-meta mt-3 mb-1">Matching required skills</p>
+            {% for name in match.matched %}<span class="skill-chip match">{{ name }}</span>{% empty %}<span class="section-sub">None</span>{% endfor %}
+            <p class="job-meta mt-2 mb-1">Missing required skills</p>
+            {% for name in match.missing %}<span class="skill-chip miss">{{ name }}</span>{% empty %}<span class="section-sub">None</span>{% endfor %}
+            <p class="job-meta mt-2 mb-1">All candidate skills</p>
+            {% for item in skills %}<span class="skill-chip">{{ item.skill.name }}</span>{% empty %}<span class="section-sub">No skills added.</span>{% endfor %}
+            <div class="mt-3">
+                {% if eligible %}<span class="badge-status badge-approved">Meets eligibility</span>
+                {% else %}<span class="badge-status badge-rejected">Does not meet eligibility</span>
+                <ul class="reason-list">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            <p class="job-meta mt-3 mb-0">AI ranking assists your decision. It never makes final hiring decisions.</p>
+        </div>
+        {% if application.cover_note %}
+        <div class="cc-card mb-4"><h5>Cover Note</h5><p class="mb-0" style="white-space:pre-line">{{ application.cover_note }}</p></div>
+        {% endif %}
+        <!-- RESUME_LINK -->
+                 <div class="cc-card mb-4">
+            <h5>Resume</h5>
+            {% if student.resume and student.resume.status == 'completed' %}
+                <a href="{% url 'resumes:download' student.resume.pk %}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-pdf"></i> View Resume (PDF)</a>
+                <p class="job-meta mt-2 mb-0">{{ student.resume.result.skills_found }} skills extracted by AI screening.</p>
+            {% else %}
+                <p class="section-sub mb-0">This candidate has not uploaded a processed resume.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="cc-card mb-4">
+            <h5>Update Status</h5>
+            {% if application.status != 'rejected' %}
+            <a href="{% url 'interviews:schedule' application.pk %}" class="btn btn-accent btn-sm mb-3"><i class="bi bi-calendar-plus"></i> Schedule Interview</a>
+            {% endif %}
+            <p>Current: <span class="badge-status {{ application.badge_class }}">{{ application.get_status_display }}</span></p>
+            <form method="post" action="{% url 'applications:update_status' application.pk %}">
+                {% csrf_token %}
+                <label class="form-label">New status</label>
+                <select name="status" class="form-select mb-3">
+                    {% for value, label in allowed_statuses %}<option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <label class="form-label">Note (optional, visible to student)</label>
+                <input type="text" name="note" maxlength="255" class="form-control mb-3">
+                <button class="btn btn-primary w-100">Update &amp; Notify Student</button>
+            </form>
+        </div>
+        <div class="cc-card">
+            <h5>History</h5>
+            {% include 'applications/_timeline.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

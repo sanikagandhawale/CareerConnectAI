@@ -1,0 +1,54 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Resume Analysis - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='resume' %}{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h1 class="page-title">Resume Analysis</h1>
+    <p class="section-sub mb-0">Results from AI screening of {{ resume.original_name }}</p></div>
+    <a href="{% url 'resumes:upload' %}" class="btn btn-outline-primary">Re-upload</a>
+</div>
+
+{% if resume.status == 'failed' %}
+    <div class="alert alert-danger mt-4">{{ resume.error_message }}</div>
+{% elif result %}
+<div class="row g-4 mt-1 mb-4">
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ result.skills_found }}</div><div class="stat-label">Skills Extracted</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ result.word_count }}</div><div class="stat-label">Words</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ result.page_count }}</div><div class="stat-label">Pages</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ result.section_list|length }}/6</div><div class="stat-label">Sections Detected</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card mb-4">
+            <h5>Technical Skills</h5>
+            {% for item in technical %}<span class="skill-chip">{{ item.skill.name }}</span>
+            {% empty %}<p class="section-sub mb-0">No technical skills from the skill database were found.</p>{% endfor %}
+            <h5 class="mt-4">Soft Skills</h5>
+            {% for item in soft %}<span class="skill-chip">{{ item.skill.name }}</span>
+            {% empty %}<p class="section-sub mb-0">No soft skills found.</p>{% endfor %}
+            <p class="job-meta mt-3 mb-0">These skills were added to <a href="{% url 'students:skills' %}">My Skills</a> and are used for job matching.</p>
+        </div>
+        <div class="cc-card">
+            <h5>Extracted Text Preview</h5>
+            <pre style="white-space:pre-wrap;font-family:var(--font-family);font-size:13px;max-height:280px;overflow:auto;margin:0">{{ result.extracted_text|truncatechars:2500 }}</pre>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="cc-card mb-4">
+            <h5>Information Found in Resume</h5>
+            <table class="table mb-0">
+                <tr><th style="width:40%">Email</th><td>{{ result.detected_email|default:"Not found" }}</td></tr>
+                <tr><th>Phone</th><td>{{ result.detected_phone|default:"Not found" }}</td></tr>
+                <tr><th>CGPA</th><td>{{ result.detected_cgpa|default:"Not found" }}</td></tr>
+            </table>
+        </div>
+        <div class="cc-card">
+            <h5>Sections</h5>
+            {% for s in result.section_list %}<span class="skill-chip"><i class="bi bi-check2" style="color:var(--success)"></i> {{ s }}</span>
+            {% empty %}<p class="section-sub mb-0">No standard sections detected. Use headings like Education, Projects and Skills.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

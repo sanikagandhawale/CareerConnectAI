@@ -1,0 +1,37 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Company Dashboard - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='dashboard' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Welcome, {{ user.name }}</h1>
+<p class="section-sub">Your company dashboard</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_jobs }}</div><div class="stat-label">Total Jobs Posted</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ active_jobs }}</div><div class="stat-label">Active Jobs</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ total_applicants }}</div><div class="stat-label">Total Applicants</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ shortlisted }}</div><div class="stat-label">Shortlisted</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ pending }}</div><div class="stat-label">Pending Applications</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cc-card"><div class="stat-number">{{ upcoming_interviews }}</div><div class="stat-label">Upcoming Interviews</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <div class="stat-label">Account Status</div>
+            <div class="mt-2"><span class="badge-status badge-approved">{{ user.approval_status }}</span></div>
+            <a href="{% url 'jobs:create' %}" class="btn btn-accent mt-3"><i class="bi bi-plus-circle"></i> Post a Job</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <div class="stat-label">Profile Completion</div>
+            <div class="stat-number">{{ completion }}%</div>
+            <div class="progress mt-2"><div class="progress-bar" style="width: {{ completion }}%"></div></div>
+            {% if missing %}
+            <p class="mt-3 mb-1 section-sub" style="font-size:13px">Still missing: {{ missing|join:", " }}</p>
+            <a href="{% url 'companies:profile' %}" class="btn btn-outline-primary btn-sm mt-2">Complete Profile</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

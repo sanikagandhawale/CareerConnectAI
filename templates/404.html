@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Page not found - CareerConnect AI{% endblock %}
+{% block content %}
+<div class="container auth-wrap"><div class="cc-card auth-card text-center">
+    <i class="bi bi-compass cc-icon" style="font-size:3rem"></i>
+    <h2 class="mt-2">Page not found</h2>
+    <p class="section-sub">The page you are looking for does not exist or you do not have access to it.</p>
+    <a href="{% url 'accounts:home' %}" class="btn btn-primary">Go to Home</a>
+</div></div>
+{% endblock %}

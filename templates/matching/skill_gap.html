@@ -1,0 +1,61 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Skill-Gap Analysis - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='skillgap' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Skill-Gap Analysis</h1>
+<p class="section-sub">Compare your skills with a job's required skills and see what to learn next.</p>
+
+{% if not has_skills %}
+<div class="alert alert-warning">You have no skills yet. <a href="{% url 'resumes:upload' %}">Upload your resume</a> or <a href="{% url 'students:skills' %}">add skills</a> for a meaningful analysis.</div>
+{% endif %}
+
+{% if selected %}
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-8"><label class="form-label">Target job</label>
+            <select name="job" class="form-select">
+                {% for j in jobs %}<option value="{{ j.pk }}" {% if j.pk == selected.pk %}selected{% endif %}>{{ j.title }} - {{ j.company }}</option>{% endfor %}
+            </select></div>
+        <div class="col-md-4"><button class="btn btn-primary">Analyse</button></div>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4"><div class="cc-card h-100">
+        <div class="stat-label">Skill Match</div>
+        <div class="stat-number">{{ analysis.percent }}%</div>
+        <div class="progress mt-2"><div class="progress-bar" style="width: {{ analysis.percent|stringformat:'.0f' }}%"></div></div>
+        <p class="job-meta mt-3 mb-0">{{ analysis.matched|length }} of {{ analysis.required|length }} required skills</p>
+    </div></div>
+    <div class="col-lg-4"><div class="cc-card h-100">
+        <h5>Skills you already have</h5>
+        {% for n in analysis.matched %}<span class="skill-chip match"><i class="bi bi-check2"></i> {{ n }}</span>{% empty %}<p class="section-sub mb-0">None of the required skills yet.</p>{% endfor %}
+    </div></div>
+    <div class="col-lg-4"><div class="cc-card h-100">
+        <h5>Missing skills</h5>
+        {% for n in analysis.missing %}<span class="skill-chip miss">{{ n }}</span>{% empty %}<p class="section-sub mb-0">None. You have every required skill.</p>{% endfor %}
+    </div></div>
+</div>
+
+<div class="cc-card mb-4">
+    <h5>Recommended areas for improvement</h5>
+    {% for t in tips %}
+        <div class="mb-3"><strong>{{ t.skill }}</strong><div class="section-sub">{{ t.tip }}</div></div>
+    {% empty %}
+        <p class="section-sub mb-0">Nothing to improve for this job. Consider applying now.</p>
+    {% endfor %}
+</div>
+{% else %}
+<div class="cc-card text-center"><i class="bi bi-graph-up cc-icon"></i><p class="section-sub mt-2 mb-0">No open jobs to analyse yet.</p></div>
+{% endif %}
+
+{% if in_demand %}
+<div class="cc-card">
+    <h5>Most in-demand skills you are missing (across all open jobs)</h5>
+    {% for d in in_demand %}
+        <div class="mb-3"><strong>{{ d.skill }}</strong> <span class="job-meta">required by {{ d.jobs }} job{{ d.jobs|pluralize }}</span>
+            <div class="section-sub">{{ d.tip }}</div></div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

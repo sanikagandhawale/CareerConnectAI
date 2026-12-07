@@ -1,0 +1,136 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}My Profile - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='profile' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">My Profile</h1>
+<p class="section-sub">Keep your details up to date. Job eligibility and matching depend on them.</p>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="cc-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                </div>
+                {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+                {% for field in form %}
+                    {% if field.name != 'linkedin_url' and field.name != 'github_url' %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <hr class="my-4">
+                <h5 class="mb-1">Professional Links <span class="badge-status badge-info">Optional</span></h5>
+                <p class="section-sub" style="font-size:13px">Recruiters can open these links. Leave a box empty if you do not want to share a link.</p>
+
+                <div class="mb-3">
+                    <label for="{{ form.linkedin_url.id_for_label }}" class="form-label">LinkedIn Profile <span class="optional-tag">(Optional)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text link-icon"><i class="bi bi-linkedin"></i></span>
+                        {{ form.linkedin_url }}
+                    </div>
+                    <div class="form-text">{{ form.linkedin_url.help_text }}</div>
+                    {% for error in form.linkedin_url.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.github_url.id_for_label }}" class="form-label">GitHub Profile <span class="optional-tag">(Optional)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text link-icon"><i class="bi bi-github"></i></span>
+                        {{ form.github_url }}
+                    </div>
+                    <div class="form-text">{{ form.github_url.help_text }}</div>
+                    {% for error in form.github_url.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cc-card mb-4 text-center">
+            <h5>Profile Picture</h5>
+            <div class="my-3">
+                <img id="pic-preview" class="avatar avatar-xl" alt="Profile picture preview" {% if avatar_url %}src="{{ avatar_url }}"{% else %}hidden{% endif %}>
+                <span id="pic-default" class="avatar avatar-xl avatar-default" {% if avatar_url %}hidden{% endif %}>{{ avatar_initial }}</span>
+            </div>
+            <form method="post" action="{% url 'students:picture_upload' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" name="picture" id="pic-input" class="form-control mb-2"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <div class="form-text mb-2">JPG, PNG or WEBP. Maximum 2 MB.</div>
+                <div id="pic-error" class="field-error d-none mb-2"></div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button type="submit" id="pic-save" class="btn btn-primary btn-sm" disabled>
+                        <i class="bi bi-upload"></i> {% if avatar_url %}Change{% else %}Upload{% endif %}
+                    </button>
+                    <button type="button" id="pic-cancel" class="btn btn-outline-primary btn-sm d-none">Cancel</button>
+                </div>
+            </form>
+            {% if avatar_url %}
+            <form method="post" action="{% url 'students:picture_remove' %}" class="mt-2"
+                  onsubmit="return confirm('Remove your profile picture?');">
+                {% csrf_token %}
+                <button class="btn btn-danger-cc btn-sm"><i class="bi bi-trash"></i> Remove picture</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="cc-card mb-4">
+            <h5>Professional Links</h5>
+            <ul class="link-list">
+                <li>
+                    <i class="bi bi-linkedin"></i>
+                    {% if student.linkedin_link %}
+                        <a href="{{ student.linkedin_link }}" target="_blank" rel="noopener noreferrer" title="{{ student.linkedin_link }}">LinkedIn Profile</a>
+                    {% else %}<span class="not-added">LinkedIn: Not added yet</span>{% endif %}
+                </li>
+                <li>
+                    <i class="bi bi-github"></i>
+                    {% if student.github_link %}
+                        <a href="{{ student.github_link }}" target="_blank" rel="noopener noreferrer" title="{{ student.github_link }}">GitHub Profile</a>
+                    {% else %}<span class="not-added">GitHub: Not added yet</span>{% endif %}
+                </li>
+            </ul>
+        </div>
+
+        <div class="cc-card">
+            <div class="stat-label">Profile Completion</div>
+            <div class="stat-number">{{ student.completion_percent }}%</div>
+            <div class="progress mt-2"><div class="progress-bar" style="width: {{ student.completion_percent }}%"></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var input = document.getElementById('pic-input'), img = document.getElementById('pic-preview'),
+        def = document.getElementById('pic-default'), save = document.getElementById('pic-save'),
+        cancel = document.getElementById('pic-cancel'), err = document.getElementById('pic-error');
+    var original = img.getAttribute('src'), MAX = 2 * 1024 * 1024;
+    var OK = ['image/jpeg', 'image/png', 'image/webp'];
+    function fail(msg) { input.value = ''; save.disabled = true; err.textContent = msg; err.classList.remove('d-none'); }
+    function reset() {
+        input.value = ''; save.disabled = true; cancel.classList.add('d-none'); err.classList.add('d-none');
+        if (original) { img.src = original; img.hidden = false; def.hidden = true; }
+        else { img.hidden = true; img.removeAttribute('src'); def.hidden = false; }
+    }
+    input.addEventListener('change', function () {
+        var f = input.files[0];
+        if (!f) { reset(); return; }
+        if (OK.indexOf(f.type) === -1) { fail('Only JPG, PNG or WEBP images are allowed.'); return; }
+        if (f.size > MAX) { fail('Image is too large. Maximum size is 2 MB.'); return; }
+        err.classList.add('d-none');
+        img.src = URL.createObjectURL(f); img.hidden = false; def.hidden = true;
+        save.disabled = false; cancel.classList.remove('d-none');
+    });
+    cancel.addEventListener('click', reset);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Settings - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_student.html' with active='settings' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Settings</h1>
+<p class="section-sub">Manage your account.</p>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="cc-card">
+            <h5>Account</h5>
+            <table class="table mb-3">
+                <tr><th style="width:35%">Name</th><td>{{ user.name }}</td></tr>
+                <tr><th>Email</th><td>{{ user.email }}</td></tr>
+                <tr><th>Phone</th><td>{{ user.phone|default:"-" }}</td></tr>
+            </table>
+            <a href="{% url 'students:profile' %}" class="btn btn-outline-primary btn-sm">Edit profile &amp; picture</a>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="cc-card">
+            <h5>Change Password</h5>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include 'accounts/_form_fields.html' %}
+                <button class="btn btn-primary">Update Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

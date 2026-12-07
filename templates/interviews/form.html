@@ -1,0 +1,15 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}{{ heading }} - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_company.html' with active='interviews' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">{{ heading }}</h1>
+<p class="section-sub">Candidate: <strong>{{ application.student.user.name }}</strong> &middot; Job: <strong>{{ application.job.title }}</strong></p>
+<div class="row"><div class="col-lg-7"><div class="cc-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'accounts/_form_fields.html' %}
+        <button class="btn btn-primary">Save &amp; Notify Student</button>
+        <a href="{% url 'interviews:manage' %}" class="btn btn-outline-primary">Cancel</a>
+    </form>
+</div></div></div>
+{% endblock %}

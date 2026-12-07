@@ -1,0 +1,54 @@
+{% extends 'dashboards/dashboard_base.html' %}
+{% block title %}Manage Students - CareerConnect AI{% endblock %}
+{% block sidebar %}{% include 'partials/sidebar_admin.html' with active='students' %}{% endblock %}
+{% block dash_content %}
+<h1 class="page-title">Manage Students</h1>
+<p class="section-sub">Search students and activate or deactivate accounts.</p>
+
+<div class="cc-card mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name, email or department"></div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-primary">Filter</button>
+            <a href="{% url 'adminportal:students' %}" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>CGPA</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for s in page %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.student_profile.department|default:"-" }}</td>
+                    <td>{{ s.student_profile.cgpa|default:"-" }}</td>
+                    <td>{% if s.is_active %}<span class="badge-status badge-approved">Active</span>{% else %}<span class="badge-status badge-rejected">Inactive</span>{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'adminportal:toggle_student' s.pk %}">
+                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-sm {% if s.is_active %}btn-danger-cc{% else %}btn-success-cc{% endif %}">
+                                {% if s.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center section-sub py-4">No students found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}
